@@ -1,5 +1,7 @@
 package ru.netology.controller;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ru.netology.model.Post;
 import ru.netology.service.PostService;
@@ -21,8 +23,13 @@ public class PostController {
     }
 
     @GetMapping("/{id}")
-    public Post getById(@PathVariable long id) {
-        return service.getById(id);
+    public ResponseEntity<Post> getById(@PathVariable long id) {
+        Post post = service.getById(id);
+        if (post != null) {
+            return ResponseEntity.ok(post);
+        } else {
+            return ResponseEntity.notFound().build();
+        }
     }
 
     @PostMapping
@@ -31,7 +38,12 @@ public class PostController {
     }
 
     @DeleteMapping("/{id}")
-    public void removeById(@PathVariable long id) {
-        service.removeById(id);
+    public ResponseEntity<Void> removeById(@PathVariable long id) {
+        if (service.getById(id) != null) {
+            service.removeById(id);
+            return ResponseEntity.noContent().build();
+        } else {
+            return ResponseEntity.notFound().build();
+        }
     }
 }
