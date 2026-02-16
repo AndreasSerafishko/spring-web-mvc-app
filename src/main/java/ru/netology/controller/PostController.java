@@ -39,11 +39,12 @@ public class PostController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> removeById(@PathVariable long id) {
-        if (service.getById(id) != null) {
+        Post post = service.getById(id);
+        if (post != null) {
             service.removeById(id);
-            return ResponseEntity.noContent().build();
+            return ResponseEntity.ok().build(); // 200 OK
         } else {
-            return ResponseEntity.notFound().build();
+            return ResponseEntity.notFound().build(); // 404 Not Found
         }
     }
 }

@@ -27,6 +27,10 @@ public class PostService {
     }
 
     public void removeById(long id) {
-        repository.removeById(id);
+        Post post = getById(id);
+        if (post == null) {
+            throw new NotFoundException("Post with id=" + id + " not found");
+        }
+        posts.removeIf(p -> p.getId() == id);
     }
 }
