@@ -5,34 +5,36 @@ import ru.netology.model.Post;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 @Repository
 public class PostRepository {
-    private final Map<Long, Post> posts = new ConcurrentHashMap<>();
-    private final AtomicLong counter = new AtomicLong(1);
+    private final List<Post> posts = new ArrayList<>();
+    private final AtomicLong nextId = new AtomicLong(1);
 
     public List<Post> all() {
-        return new ArrayList<>(posts.values());
+        return posts;
     }
 
     public Post getById(long id) {
-        return posts.get(id);
+        return posts.stream()
+                .filter(post -> post.getId() == id)
+                .findFirst()
+                .orElse(null);
     }
 
     public Post save(Post post) {
         if (post.getId() == 0) {
-            post.setId(counter.getAndIncrement());
-            posts.put(post.getId(), post);
+            post.setId(nextId.getAndIncrement());
+            posts.add(post);
         } else {
-            posts.put(post.getId(), post);
+            posts.removeIf(p -> p.getId() == post.getId());
+            posts.add(post);
         }
         return post;
     }
 
     public void removeById(long id) {
-        posts.remove(id);
+        posts.removeIf(p -> p.getId() == id);
     }
 }
